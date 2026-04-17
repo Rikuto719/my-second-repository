@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Demo Apps</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', 'Noto Sans JP', sans-serif;
+      background: #0f172a;
+      color: white;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+    }
+    h1 { font-size: 2rem; margin-bottom: 8px; }
+    .sub { color: rgba(255,255,255,0.5); margin-bottom: 40px; font-size: 0.9rem; }
+    .cards { display: flex; gap: 24px; flex-wrap: wrap; justify-content: center; }
+    .card {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 16px;
+      padding: 32px;
+      width: 320px;
+      text-decoration: none;
+      color: white;
+      transition: all 0.3s;
+    }
+    .card:hover {
+      background: rgba(255,255,255,0.1);
+      border-color: rgba(255,255,255,0.2);
+      transform: translateY(-4px);
+    }
+    .card-icon { font-size: 40px; margin-bottom: 16px; }
+    .card h2 { font-size: 1.1rem; margin-bottom: 8px; }
+    .card p { font-size: 0.85rem; color: rgba(255,255,255,0.6); line-height: 1.6; }
+    .badge {
+      display: inline-block;
+      margin-top: 16px;
+      padding: 4px 12px;
+      background: rgba(79,70,229,0.2);
+      border: 1px solid rgba(79,70,229,0.3);
+      border-radius: 20px;
+      font-size: 0.72rem;
+      color: #a5b4fc;
+    }
+    .footer {
+      margin-top: 48px;
+      font-size: 0.75rem;
+      color: rgba(255,255,255,0.3);
+    }
+  </style>
+</head>
+<body>
+  <h1>🤖 AI Demo Apps</h1>
+  <p class="sub">Claude Code Learning — Anthropic API デモ集</p>
+  <div class="cards">
+    <a class="card" href="demo1-industry-chat.html">
+      <div class="card-icon">💬</div>
+      <h2>Industry AI Consultant</h2>
+      <p>業界を選ぶだけで、その業界に特化したAIコンサルタントとチャットできます。7業界対応。</p>
+      <div class="badge">Chat UI + System Prompt</div>
+    </a>
+    <a class="card" href="demo2-meeting-actions.html">
+      <div class="card-icon">📋</div>
+      <h2>Meeting → Action Items</h2>
+      <p>議事メモを貼り付けるだけで、要約・決定事項・アクションアイテムを自動抽出します。</p>
+      <div class="badge">Structured Output + JSON</div>
+    </a>
+  </div>
+  <div class="footer">Powered by Anthropic Claude API</div>
+</body>
+</html>

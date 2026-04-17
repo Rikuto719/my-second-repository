@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Industry AI Consultant</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+JP:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --primary: #1a1a2e;
+      --accent: #4f46e5;
+      --accent-light: #818cf8;
+      --bg: #f8f9fc;
+      --card: #ffffff;
+      --text: #1e293b;
+      --text-light: #64748b;
+      --border: #e2e8f0;
+      --user-bg: #4f46e5;
+      --ai-bg: #f1f5f9;
+      --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06);
+      --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.08), 0 4px 6px -4px rgba(0,0,0,0.05);
+    }
+
+    body {
+      font-family: 'Inter', 'Noto Sans JP', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Header ── */
+    .header {
+      background: var(--primary);
+      color: white;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: var(--shadow-lg);
+      z-index: 10;
+    }
+    .header-left { display: flex; align-items: center; gap: 12px; }
+    .header-icon {
+      width: 36px; height: 36px;
+      background: var(--accent);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+    }
+    .header h1 { font-size: 1.1rem; font-weight: 600; letter-spacing: 0.02em; }
+    .header-sub { font-size: 0.75rem; color: rgba(255,255,255,0.6); margin-top: 2px; }
+
+    /* ── Setup Panel ── */
+    .setup-panel {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+      display: flex;
+      gap: 12px;
+      align-items: end;
+      flex-wrap: wrap;
+    }
+    .setup-group { display: flex; flex-direction: column; gap: 4px; }
+    .setup-group label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--text-light);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .setup-group input, .setup-group select {
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-family: inherit;
+      background: var(--bg);
+      transition: border-color 0.2s;
+    }
+    .setup-group input:focus, .setup-group select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(79,70,229,0.1);
+    }
+    .setup-group input[type="password"] { width: 280px; }
+    .key-status {
+      font-size: 0.7rem;
+      margin-top: 2px;
+    }
+    .key-status.valid { color: #16a34a; }
+    .key-status.invalid { color: #dc2626; }
+
+    /* ── Industry selector ── */
+    .industry-bar {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 24px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+    }
+    .industry-chip {
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+      background: var(--bg);
+      color: var(--text-light);
+    }
+    .industry-chip:hover { border-color: var(--accent-light); color: var(--accent); }
+    .industry-chip.active {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+
+    /* ── Chat Area ── */
+    .chat-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .message { display: flex; gap: 10px; max-width: 80%; animation: fadeIn 0.3s ease; }
+    .message.user { align-self: flex-end; flex-direction: row-reverse; }
+    .message.ai { align-self: flex-start; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .msg-avatar {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+    .message.user .msg-avatar { background: var(--accent); color: white; }
+    .message.ai .msg-avatar { background: #e0e7ff; color: var(--accent); }
+
+    .msg-bubble {
+      padding: 12px 16px;
+      border-radius: 16px;
+      font-size: 0.9rem;
+      line-height: 1.7;
+      box-shadow: var(--shadow);
+    }
+    .message.user .msg-bubble {
+      background: var(--user-bg);
+      color: white;
+      border-bottom-right-radius: 4px;
+    }
+    .message.ai .msg-bubble {
+      background: var(--ai-bg);
+      color: var(--text);
+      border-bottom-left-radius: 4px;
+    }
+    .msg-bubble p { margin-bottom: 8px; }
+    .msg-bubble p:last-child { margin-bottom: 0; }
+    .msg-bubble ul, .msg-bubble ol { margin: 4px 0 8px 20px; }
+    .msg-bubble li { margin-bottom: 4px; }
+    .msg-bubble strong { font-weight: 600; }
+    .msg-bubble code {
+      background: rgba(0,0,0,0.06);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 0.85em;
+    }
+
+    .typing-indicator {
+      display: flex; gap: 4px; padding: 8px 0;
+    }
+    .typing-indicator span {
+      width: 8px; height: 8px;
+      background: var(--text-light);
+      border-radius: 50%;
+      animation: typing 1.4s infinite;
+    }
+    .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+    .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes typing {
+      0%, 60%, 100% { opacity: 0.3; transform: scale(0.8); }
+      30% { opacity: 1; transform: scale(1); }
+    }
+
+    /* ── Welcome ── */
+    .welcome {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 40px;
+      color: var(--text-light);
+    }
+    .welcome-icon { font-size: 48px; margin-bottom: 16px; }
+    .welcome h2 { font-size: 1.3rem; color: var(--text); margin-bottom: 8px; }
+    .welcome p { font-size: 0.9rem; max-width: 400px; line-height: 1.6; }
+    .welcome-hints {
+      display: flex; flex-wrap: wrap; gap: 8px;
+      margin-top: 20px; justify-content: center;
+    }
+    .hint-chip {
+      padding: 8px 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .hint-chip:hover {
+      border-color: var(--accent);
+      background: #f0f0ff;
+    }
+
+    /* ── Input Area ── */
+    .input-area {
+      padding: 16px 24px;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 10px;
+      align-items: end;
+    }
+    .input-area textarea {
+      flex: 1;
+      padding: 12px 16px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      resize: none;
+      min-height: 44px;
+      max-height: 120px;
+      line-height: 1.5;
+      background: var(--bg);
+      transition: border-color 0.2s;
+    }
+    .input-area textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(79,70,229,0.1);
+    }
+    .send-btn {
+      width: 44px; height: 44px;
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s;
+      flex-shrink: 0;
+    }
+    .send-btn:hover { background: #4338ca; }
+    .send-btn:disabled { background: #c7d2fe; cursor: not-allowed; }
+    .send-btn svg { width: 20px; height: 20px; }
+
+    /* ── Footer ── */
+    .footer {
+      text-align: center;
+      padding: 8px;
+      font-size: 0.7rem;
+      color: var(--text-light);
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-left">
+      <div class="header-icon">🤖</div>
+      <div>
+        <h1>Industry AI Consultant</h1>
+        <div class="header-sub">業界特化型AIアドバイザー</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Setup -->
+  <div class="setup-panel">
+    <div class="setup-group">
+      <label>API Key</label>
+      <input type="password" id="apiKey" placeholder="sk-ant-..." oninput="validateKey()">
+      <div class="key-status" id="keyStatus"></div>
+    </div>
+    <div class="setup-group">
+      <label>Model</label>
+      <select id="modelSelect">
+        <option value="claude-sonnet-4-20250514">Claude Sonnet（バランス型）</option>
+        <option value="claude-haiku-4-20250414">Claude Haiku（高速・低コスト）</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Industry Bar -->
+  <div class="industry-bar">
+    <div class="industry-chip active" onclick="selectIndustry(this, 'general')">💼 汎用コンサル</div>
+    <div class="industry-chip" onclick="selectIndustry(this, 'finance')">🏦 金融・保険</div>
+    <div class="industry-chip" onclick="selectIndustry(this, 'retail')">🛒 小売・EC</div>
+    <div class="industry-chip" onclick="selectIndustry(this, 'healthcare')">🏥 ヘルスケア</div>
+    <div class="industry-chip" onclick="selectIndustry(this, 'manufacturing')">🏭 製造業</div>
+    <div class="industry-chip" onclick="selectIndustry(this, 'media')">📺 メディア・広告</div>
+    <div class="industry-chip" onclick="selectIndustry(this, 'it')">💻 IT・SaaS</div>
+  </div>
+
+  <!-- Chat -->
+  <div class="chat-area" id="chatArea">
+    <div class="welcome" id="welcome">
+      <div class="welcome-icon">💬</div>
+      <h2>業界を選んで質問してみてください</h2>
+      <p>業界特化のAIコンサルタントが、専門知識に基づいたアドバイスを提供します。</p>
+      <div class="welcome-hints" id="hintChips">
+        <div class="hint-chip" onclick="useHint(this)">この業界の最新トレンドは？</div>
+        <div class="hint-chip" onclick="useHint(this)">DX推進の優先施策を3つ教えて</div>
+        <div class="hint-chip" onclick="useHint(this)">競合との差別化ポイントは？</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Input -->
+  <div class="input-area">
+    <textarea id="userInput" placeholder="質問を入力..." rows="1"
+      oninput="autoResize(this)" onkeydown="handleKey(event)"></textarea>
+    <button class="send-btn" id="sendBtn" onclick="sendMessage()" disabled>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M22 2L11 13M22 2L15 22L11 13M22 2L2 9L11 13"/>
+      </svg>
+    </button>
+  </div>
+
+  <div class="footer">Powered by Anthropic Claude API ― Demo by Claude Code Learning</div>
+
+<script>
+  // ── State ──
+  let conversationHistory = [];
+  let currentIndustry = 'general';
+
+  const systemPrompts = {
+    general: `あなたは経営コンサルタントです。戦略立案、業務改善、組織開発について、具体的で実践的なアドバイスを提供してください。
+回答は以下のルールに従ってください：
+- 簡潔で構造的に回答する（箇条書きを活用）
+- 具体的な事例やデータを交えて説明する
+- 実行可能なアクションプランを提示する
+- 日本語で回答する`,
+
+    finance: `あなたは金融・保険業界に精通した経営コンサルタントです。
+専門分野：リテールバンキング、保険商品戦略、フィンテック、規制対応、リスク管理、顧客体験設計
+回答では以下を意識してください：
+- 金融規制（銀行法、保険業法等）を踏まえた実現可能性を考慮
+- フィンテック動向やデジタルバンキングの最新事例を交える
+- 顧客セグメント別の戦略視点を持つ
+- 日本語で回答する`,
+
+    retail: `あなたは小売・EC業界に精通した経営コンサルタントです。
+専門分野：オムニチャネル戦略、EC最適化、店舗DX、サプライチェーン、CRM、購買行動分析
+回答では以下を意識してください：
+- 消費者行動の変化やトレンドを踏まえる
+- オンラインとオフラインの統合視点を持つ
+- 具体的なKPI（客単価、転換率、LTV等）に言及する
+- 日本語で回答する`,
+
+    healthcare: `あなたはヘルスケア・製薬業界に精通した経営コンサルタントです。
+専門分野：医療DX、製薬マーケティング、ヘルステック、患者エンゲージメント、規制対応
+回答では以下を意識してください：
+- 医療規制や薬機法を踏まえた実現可能性を考慮
+- 患者中心のケア（Patient Centricity）の視点を持つ
+- デジタルヘルスの最新動向を交える
+- 日本語で回答する`,
+
+    manufacturing: `あなたは製造業に精通した経営コンサルタントです。
+専門分野：スマートファクトリー、サプライチェーン最適化、品質管理、IoT活用、カーボンニュートラル
+回答では以下を意識してください：
+- Industry 4.0やスマート製造の実践事例を交える
+- QCD（品質・コスト・納期）の観点を常に持つ
+- サプライチェーンのレジリエンス視点を含める
+- 日本語で回答する`,
+
+    media: `あなたはメディア・広告業界に精通した経営コンサルタントです。
+専門分野：デジタルメディア戦略、広告テクノロジー、コンテンツ戦略、視聴者分析、メディアDX
+回答では以下を意識してください：
+- メディア消費行動の変化（配信シフト、SNS等）を踏まえる
+- 広告収益モデルの多様化視点を持つ
+- データドリブンなコンテンツ戦略を提案する
+- 日本語で回答する`,
+
+    it: `あなたはIT・SaaS業界に精通した経営コンサルタントです。
+専門分野：SaaS戦略、プロダクト開発、Go-to-Market、ARR/MRR最適化、エンジニア組織
+回答では以下を意識してください：
+- SaaSメトリクス（ARR, Churn, NRR, CAC/LTV等）を活用する
+- PLG（Product-Led Growth）の視点を持つ
+- 最新のテクノロジートレンド（AI、クラウド等）を交える
+- 日本語で回答する`
+  };
+
+  // ── Functions ──
+  function validateKey() {
+    const key = document.getElementById('apiKey').value;
+    const status = document.getElementById('keyStatus');
+    const sendBtn = document.getElementById('sendBtn');
+    if (key.startsWith('sk-ant-')) {
+      status.textContent = '✓ キー形式OK';
+      status.className = 'key-status valid';
+      sendBtn.disabled = false;
+    } else if (key.length > 0) {
+      status.textContent = '※ sk-ant- で始まるキーを入力';
+      status.className = 'key-status invalid';
+      sendBtn.disabled = true;
+    } else {
+      status.textContent = '';
+      status.className = 'key-status';
+      sendBtn.disabled = true;
+    }
+  }
+
+  function selectIndustry(el, industry) {
+    document.querySelectorAll('.industry-chip').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    currentIndustry = industry;
+    // Reset conversation when industry changes
+    conversationHistory = [];
+    document.getElementById('chatArea').innerHTML = `
+      <div class="welcome" id="welcome">
+        <div class="welcome-icon">💬</div>
+        <h2>業界を選んで質問してみてください</h2>
+        <p>業界特化のAIコンサルタントが、専門知識に基づいたアドバイスを提供します。</p>
+        <div class="welcome-hints">
+          <div class="hint-chip" onclick="useHint(this)">この業界の最新トレンドは？</div>
+          <div class="hint-chip" onclick="useHint(this)">DX推進の優先施策を3つ教えて</div>
+          <div class="hint-chip" onclick="useHint(this)">競合との差別化ポイントは？</div>
+        </div>
+      </div>`;
+  }
+
+  function useHint(el) {
+    document.getElementById('userInput').value = el.textContent;
+    sendMessage();
+  }
+
+  function autoResize(el) {
+    el.style.height = 'auto';
+    el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+  }
+
+  function handleKey(e) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  }
+
+  function addMessage(role, content) {
+    const welcome = document.getElementById('welcome');
+    if (welcome) welcome.remove();
+
+    const chatArea = document.getElementById('chatArea');
+    const div = document.createElement('div');
+    div.className = `message ${role}`;
+
+    const avatar = role === 'user' ? '👤' : '🤖';
+    const formattedContent = formatMarkdown(content);
+
+    div.innerHTML = `
+      <div class="msg-avatar">${avatar}</div>
+      <div class="msg-bubble">${formattedContent}</div>`;
+    chatArea.appendChild(div);
+    chatArea.scrollTop = chatArea.scrollHeight;
+    return div;
+  }
+
+  function addTypingIndicator() {
+    const welcome = document.getElementById('welcome');
+    if (welcome) welcome.remove();
+
+    const chatArea = document.getElementById('chatArea');
+    const div = document.createElement('div');
+    div.className = 'message ai';
+    div.id = 'typingMsg';
+    div.innerHTML = `
+      <div class="msg-avatar">🤖</div>
+      <div class="msg-bubble">
+        <div class="typing-indicator"><span></span><span></span><span></span></div>
+      </div>`;
+    chatArea.appendChild(div);
+    chatArea.scrollTop = chatArea.scrollHeight;
+  }
+
+  function removeTypingIndicator() {
+    const el = document.getElementById('typingMsg');
+    if (el) el.remove();
+  }
+
+  function formatMarkdown(text) {
+    // Basic markdown formatting
+    let html = text
+      .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+      .replace(/\*(.*?)\*/g, '<em>$1</em>')
+      .replace(/`(.*?)`/g, '<code>$1</code>');
+
+    // Convert lines to paragraphs, handle lists
+    const lines = html.split('\n');
+    let result = '';
+    let inList = false;
+    let listType = '';
+
+    for (const line of lines) {
+      const trimmed = line.trim();
+      if (trimmed.match(/^[\-\*]\s/)) {
+        if (!inList) { result += '<ul>'; inList = true; listType = 'ul'; }
+        result += `<li>${trimmed.replace(/^[\-\*]\s/, '')}</li>`;
+      } else if (trimmed.match(/^\d+\.\s/)) {
+        if (!inList) { result += '<ol>'; inList = true; listType = 'ol'; }
+        result += `<li>${trimmed.replace(/^\d+\.\s/, '')}</li>`;
+      } else {
+        if (inList) { result += listType === 'ul' ? '</ul>' : '</ol>'; inList = false; }
+        if (trimmed) result += `<p>${trimmed}</p>`;
+      }
+    }
+    if (inList) result += listType === 'ul' ? '</ul>' : '</ol>';
+    return result;
+  }
+
+  async function sendMessage() {
+    const input = document.getElementById('userInput');
+    const apiKey = document.getElementById('apiKey').value;
+    const model = document.getElementById('modelSelect').value;
+    const text = input.value.trim();
+
+    if (!text || !apiKey) return;
+
+    // Add user message
+    addMessage('user', text);
+    conversationHistory.push({ role: 'user', content: text });
+    input.value = '';
+    input.style.height = 'auto';
+    document.getElementById('sendBtn').disabled = true;
+
+    // Show typing
+    addTypingIndicator();
+
+    try {
+      const response = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-api-key': apiKey,
+          'anthropic-version': '2023-06-01',
+          'anthropic-dangerous-direct-browser-access': 'true'
+        },
+        body: JSON.stringify({
+          model: model,
+          max_tokens: 1024,
+          system: systemPrompts[currentIndustry],
+          messages: conversationHistory
+        })
+      });
+
+      removeTypingIndicator();
+
+      if (!response.ok) {
+        const err = await response.json();
+        addMessage('ai', `⚠️ エラーが発生しました: ${err.error?.message || response.statusText}\n\nAPIキーが正しいか確認してください。`);
+        conversationHistory.pop();
+      } else {
+        const data = await response.json();
+        const aiText = data.content[0].text;
+        addMessage('ai', aiText);
+        conversationHistory.push({ role: 'assistant', content: aiText });
+      }
+    } catch (err) {
+      removeTypingIndicator();
+      addMessage('ai', `⚠️ 通信エラー: ${err.message}\n\nネットワーク接続を確認してください。`);
+      conversationHistory.pop();
+    }
+
+    document.getElementById('sendBtn').disabled = false;
+    validateKey();
+  }
+</script>
+
+</body>
+</html>
